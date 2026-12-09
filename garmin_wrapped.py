@@ -640,7 +640,7 @@ def generate_html_report(filename: str):
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Garmin Wrapped {html_data["year"]}</title>
+    <title>Garmin Wrapped {esc(html_data["year"])}</title>
     <style>
         * {{ margin: 0; padding: 0; box-sizing: border-box; }}
         body {{
@@ -733,9 +733,9 @@ def generate_html_report(filename: str):
     <div class="container">
         <div class="header">
             <div class="emoji">🏃‍♂️</div>
-            <h1>Garmin Wrapped {html_data["year"]}</h1>
+            <h1>Garmin Wrapped {esc(html_data["year"])}</h1>
             <p>Your Year in Fitness</p>
-            <p class="period">{html_data["period"]}</p>
+            <p class="period">{esc(html_data["period"])}</p>
         </div>
 '''
     
@@ -747,10 +747,10 @@ def generate_html_report(filename: str):
             <div class="section-title">🏅 Activities</div>
             <div class="stats-grid">
 '''
-        html += f'''                <div class="stat-card"><div class="value">{act.get("total", 0)}</div><div class="label">Activities</div></div>
-                <div class="stat-card"><div class="value">{act.get("distance", "0")} km</div><div class="label">Distance</div></div>
-                <div class="stat-card"><div class="value">{act.get("time", "0")} hrs</div><div class="label">Active Time</div></div>
-                <div class="stat-card"><div class="value">{act.get("elevation", "0")} m</div><div class="label">Elevation</div></div>
+        html += f'''                <div class="stat-card"><div class="value">{esc(act.get("total", 0))}</div><div class="label">Activities</div></div>
+                <div class="stat-card"><div class="value">{esc(act.get("distance", "0"))} km</div><div class="label">Distance</div></div>
+                <div class="stat-card"><div class="value">{esc(act.get("time", "0"))} hrs</div><div class="label">Active Time</div></div>
+                <div class="stat-card"><div class="value">{esc(act.get("elevation", "0"))} m</div><div class="label">Elevation</div></div>
 '''
         html += '''            </div>
         </div>
@@ -767,9 +767,9 @@ def generate_html_report(filename: str):
         for i, sport in enumerate(sports):
             rank = medals[i] if i < 3 else f"{i+1}."
             html += f'''            <div class="sport-item">
-                <div class="sport-rank">{rank}</div>
-                <div class="sport-name">{sport["name"]}</div>
-                <div class="sport-stats">{sport["stats"]}</div>
+                <div class="sport-rank">{esc(rank)}</div>
+                <div class="sport-name">{esc(sport["name"])}</div>
+                <div class="sport-stats">{esc(sport["stats"])}</div>
             </div>
 '''
         html += '''        </div>
@@ -786,15 +786,15 @@ def generate_html_report(filename: str):
     if steps.get("total"):
         html += f'''            <div class="metric-card">
                 <div class="metric-name">🚶 Steps</div>
-                <div class="metric-row"><span class="label">Coverage</span><span>{steps.get("coverage", "N/A")}</span></div>
-                <div class="metric-row"><span class="label">Total</span><span class="value">{steps.get("total", "N/A")} steps (~{steps.get("total_km", "0")} km)</span></div>
-                <div class="metric-row"><span class="label">Daily Average</span><span>{steps.get("avg", "N/A")} (~{steps.get("avg_km", "0")} km)</span></div>
-                <div class="metric-row best"><span class="label">Best Day</span><span class="value">{steps.get("best", "N/A")}</span></div>
-                <div class="metric-row worst"><span class="label">Lowest Day</span><span class="value">{steps.get("worst", "N/A")}</span></div>
+                <div class="metric-row"><span class="label">Coverage</span><span>{esc(steps.get("coverage", "N/A"))}</span></div>
+                <div class="metric-row"><span class="label">Total</span><span class="value">{esc(steps.get("total", "N/A"))} steps (~{esc(steps.get("total_km", "0"))} km)</span></div>
+                <div class="metric-row"><span class="label">Daily Average</span><span>{esc(steps.get("avg", "N/A"))} (~{esc(steps.get("avg_km", "0"))} km)</span></div>
+                <div class="metric-row best"><span class="label">Best Day</span><span class="value">{esc(steps.get("best", "N/A"))}</span></div>
+                <div class="metric-row worst"><span class="label">Lowest Day</span><span class="value">{esc(steps.get("worst", "N/A"))}</span></div>
                 <div class="goals">
-                    <div class="goal">5k: {steps.get("days_5k", 0)} days</div>
-                    <div class="goal">10k: {steps.get("days_10k", 0)} days</div>
-                    <div class="goal">15k: {steps.get("days_15k", 0)} days</div>
+                    <div class="goal">5k: {esc(steps.get("days_5k", 0))} days</div>
+                    <div class="goal">10k: {esc(steps.get("days_10k", 0))} days</div>
+                    <div class="goal">15k: {esc(steps.get("days_15k", 0))} days</div>
                 </div>
             </div>
 '''
@@ -809,11 +809,11 @@ def generate_html_report(filename: str):
         high_label = "High" if data.get("type") == "neutral" else "Best"
         low_label = "Low" if data.get("type") == "neutral" else "Worst"
         html += f'''            <div class="metric-card">
-                <div class="metric-name">{data.get("icon", "")} {name}</div>
-                <div class="metric-row"><span class="label">Coverage</span><span>{data.get("coverage", "N/A")}</span></div>
-                <div class="metric-row"><span class="label">Average</span><span>{data.get("avg", "N/A")}</span></div>
-                <div class="metric-row {row_class}"><span class="label">{high_label}</span><span class="value">{data.get("high", "N/A")}</span></div>
-                <div class="metric-row {low_class}"><span class="label">{low_label}</span><span class="value">{data.get("low", "N/A")}</span></div>
+                <div class="metric-name">{esc(data.get("icon", ""))} {esc(name)}</div>
+                <div class="metric-row"><span class="label">Coverage</span><span>{esc(data.get("coverage", "N/A"))}</span></div>
+                <div class="metric-row"><span class="label">Average</span><span>{esc(data.get("avg", "N/A"))}</span></div>
+                <div class="metric-row {row_class}"><span class="label">{high_label}</span><span class="value">{esc(data.get("high", "N/A"))}</span></div>
+                <div class="metric-row {low_class}"><span class="label">{low_label}</span><span class="value">{esc(data.get("low", "N/A"))}</span></div>
             </div>
 '''
     
@@ -828,10 +828,10 @@ def generate_html_report(filename: str):
             <div class="section-title">🔥 Yearly Totals</div>
             <div class="stats-grid">
 '''
-        html += f'''                <div class="stat-card"><div class="value">{totals.get("calories", "0")}</div><div class="label">Calories Burned</div></div>
-                <div class="stat-card"><div class="value">{totals.get("active_calories", "0")}</div><div class="label">Active Calories</div></div>
-                <div class="stat-card"><div class="value">{totals.get("floors", "0")}</div><div class="label">Floors Climbed</div></div>
-                <div class="stat-card"><div class="value">{totals.get("intensity_minutes", "0")}</div><div class="label">Intensity Minutes</div></div>
+        html += f'''                <div class="stat-card"><div class="value">{esc(totals.get("calories", "0"))}</div><div class="label">Calories Burned</div></div>
+                <div class="stat-card"><div class="value">{esc(totals.get("active_calories", "0"))}</div><div class="label">Active Calories</div></div>
+                <div class="stat-card"><div class="value">{esc(totals.get("floors", "0"))}</div><div class="label">Floors Climbed</div></div>
+                <div class="stat-card"><div class="value">{esc(totals.get("intensity_minutes", "0"))}</div><div class="label">Intensity Minutes</div></div>
 '''
         html += '''            </div>
         </div>
@@ -842,11 +842,11 @@ def generate_html_report(filename: str):
     if badges.get("count", 0) > 0:
         html += f'''
         <div class="section">
-            <div class="section-title">🏅 Badges Earned ({badges.get("count", 0)})</div>
+            <div class="section-title">🏅 Badges Earned ({esc(badges.get("count", 0))})</div>
             <div class="stats-grid">
 '''
         for badge in badges.get("list", [])[:8]:
-            html += f'''                <div class="stat-card" style="padding: 12px;"><div class="value" style="font-size: 1.2em;">🎖️</div><div class="label">{badge.get("name", "")}<br><small>{badge.get("date", "")}</small></div></div>
+            html += f'''                <div class="stat-card" style="padding: 12px;"><div class="value" style="font-size: 1.2em;">🎖️</div><div class="label">{esc(badge.get("name", ""))}<br><small>{esc(badge.get("date", ""))}</small></div></div>
 '''
         html += '''            </div>
         </div>
@@ -862,9 +862,9 @@ def generate_html_report(filename: str):
         for pr in prs:
             star = " ⭐" if pr.get("this_year") else ""
             html += f'''            <div class="metric-card" style="border-left-color: #ffd700;">
-                <div class="metric-name">{pr.get("name", "")}{star}</div>
-                <div class="metric-row"><span class="label">Record</span><span class="value" style="color: #ffd700;">{pr.get("value", "")}</span></div>
-                <div class="metric-row"><span class="label">Set on</span><span>{pr.get("activity", "")} ({pr.get("date", "")})</span></div>
+                <div class="metric-name">{esc(pr.get("name", ""))}{star}</div>
+                <div class="metric-row"><span class="label">Record</span><span class="value" style="color: #ffd700;">{esc(pr.get("value", ""))}</span></div>
+                <div class="metric-row"><span class="label">Set on</span><span>{esc(pr.get("activity", ""))} ({esc(pr.get("date", ""))})</span></div>
             </div>
 '''
         html += '''        </div>
@@ -887,12 +887,12 @@ def generate_html_report(filename: str):
             html += f'''            <div class="metric-card" style="border-left-color: {trend_color};">
                 <div class="metric-name">❤️ VO2 Max Trend</div>
                 <div class="stats-grid" style="margin: 15px 0;">
-                    <div class="stat-card"><div class="value">{vo2.get("highest", "N/A")}</div><div class="label">Highest</div></div>
-                    <div class="stat-card"><div class="value">{vo2.get("lowest", "N/A")}</div><div class="label">Lowest</div></div>
-                    <div class="stat-card"><div class="value" style="color: {trend_color};">{trend_icon} {vo2.get("change", "0")}</div><div class="label">Year Change</div></div>
+                    <div class="stat-card"><div class="value">{esc(vo2.get("highest", "N/A"))}</div><div class="label">Highest</div></div>
+                    <div class="stat-card"><div class="value">{esc(vo2.get("lowest", "N/A"))}</div><div class="label">Lowest</div></div>
+                    <div class="stat-card"><div class="value" style="color: {trend_color};">{trend_icon} {esc(vo2.get("change", "0"))}</div><div class="label">Year Change</div></div>
                 </div>
-                <div class="metric-row"><span class="label">Start ({vo2.get("start_date", "")})</span><span>{vo2.get("start", "N/A")} ml/kg/min</span></div>
-                <div class="metric-row"><span class="label">End ({vo2.get("end_date", "")})</span><span>{vo2.get("end", "N/A")} ml/kg/min</span></div>
+                <div class="metric-row"><span class="label">Start ({esc(vo2.get("start_date", ""))})</span><span>{esc(vo2.get("start", "N/A"))} ml/kg/min</span></div>
+                <div class="metric-row"><span class="label">End ({esc(vo2.get("end_date", ""))})</span><span>{esc(vo2.get("end", "N/A"))} ml/kg/min</span></div>
 '''
             # Add mini chart if we have monthly data
             monthly = vo2.get("monthly", [])
@@ -985,15 +985,15 @@ def generate_html_report(filename: str):
         elif vo2.get("value"):
             # Fallback to simple display if no trend data
             html += f'''            <div class="stat-card" style="margin-bottom: 20px; background: linear-gradient(135deg, rgba(255,0,100,0.2), rgba(255,100,0,0.2));">
-                <div class="value" style="color: #ff6b6b;">VO2 Max: {vo2.get("value")} ml/kg/min</div>
-                <div class="label">Last updated: {vo2.get("date", "N/A")}</div>
+                <div class="value" style="color: #ff6b6b;">VO2 Max: {esc(vo2.get("value"))} ml/kg/min</div>
+                <div class="label">Last updated: {esc(vo2.get("date", "N/A"))}</div>
             </div>
 '''
         if race_pred:
             html += '''            <div class="stats-grid">
 '''
             for race, time in race_pred.items():
-                html += f'''                <div class="stat-card"><div class="value" style="font-size: 1.4em;">{time}</div><div class="label">{race}</div></div>
+                html += f'''                <div class="stat-card"><div class="value" style="font-size: 1.4em;">{esc(time)}</div><div class="label">{esc(race)}</div></div>
 '''
             html += '''            </div>
 '''
@@ -1009,10 +1009,10 @@ def generate_html_report(filename: str):
         <div class="section">
             <div class="section-title">⚖️ Weight Tracking</div>
             <div class="stats-grid">
-                <div class="stat-card"><div class="value">{weight.get("count", 0)}</div><div class="label">Measurements</div></div>
-                <div class="stat-card"><div class="value" style="font-size: 1.2em;">{weight.get("start", "N/A")}</div><div class="label">Start of Year</div></div>
-                <div class="stat-card"><div class="value" style="font-size: 1.2em;">{weight.get("end", "N/A")}</div><div class="label">Latest</div></div>
-                <div class="stat-card"><div class="value" style="color: {change_color};">{change}</div><div class="label">Change</div></div>
+                <div class="stat-card"><div class="value">{esc(weight.get("count", 0))}</div><div class="label">Measurements</div></div>
+                <div class="stat-card"><div class="value" style="font-size: 1.2em;">{esc(weight.get("start", "N/A"))}</div><div class="label">Start of Year</div></div>
+                <div class="stat-card"><div class="value" style="font-size: 1.2em;">{esc(weight.get("end", "N/A"))}</div><div class="label">Latest</div></div>
+                <div class="stat-card"><div class="value" style="color: {change_color};">{esc(change)}</div><div class="label">Change</div></div>
             </div>
         </div>
 '''
