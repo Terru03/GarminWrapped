@@ -1528,6 +1528,7 @@ def main(year=None, *, api=None, today=None):
         add_report(f"    Best:     {best_steps:,} ({best_date})")
         add_report(f"    Lowest:   {worst_steps:,} ({worst_date})")
         add_report(f"    Goals:    5k: {days_over_5k} days | 10k: {days_over_10k} days | 15k: {days_over_15k} days")
+        add_report(f"    Note:     step distances are estimates (fixed {STRIDE_LENGTH_M} m stride)")
         
         # Add to HTML data
         html_data["steps"] = {
@@ -1552,8 +1553,6 @@ def main(year=None, *, api=None, today=None):
     summarise_metric("Resting HR", pdf["resting_hr"], ".1f", unit="bpm", metric_type="neutral")
     summarise_metric("HRV", pdf["hrv"], ".1f", unit="ms", metric_type="higher_better")
     summarise_metric("Body Battery High", pdf["body_battery_high"], ".0f", metric_type="higher_better")
-    if html_data["steps"]:
-        add_report(f"    Note: step distances are estimates (fixed {STRIDE_LENGTH_M} m stride).")
 
     # -------------------------
     # 2c) Year-over-year comparison (same window of the previous year)
