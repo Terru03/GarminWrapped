@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "garmin_wrapped_2025_all.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "garmin_wrapped.py"
 
 
 def load_report():
