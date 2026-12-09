@@ -1577,7 +1577,7 @@ def main(year=None, *, api=None, today=None):
         print_subheader(group)
         add_report_subheader(group)
         for row in rows:
-            line = f"{row['label'] + ':':<16} {row['current']} vs {row['previous']} ({row['change']})"
+            line = f"{row['label'] + ':':<16} {row['current']} vs {row['previous']}, change: {row['change']}"
             print(f"  {line}")
             add_report(f"  {line}")
 
