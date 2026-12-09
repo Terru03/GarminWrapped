@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from garmin_wrapped_2025_all import SUPPORTED_PYTHON, parse_year
+from garmin_wrapped import SUPPORTED_PYTHON, parse_year
 
 
 ROOT = Path(__file__).resolve().parent
@@ -36,7 +36,7 @@ def run_report(year):
               file=sys.stderr)
         return 1
 
-    result = subprocess.run([str(python), str(ROOT / "garmin_wrapped_2025_all.py"), str(year)], cwd=ROOT)
+    result = subprocess.run([str(python), str(ROOT / "garmin_wrapped.py"), str(year)], cwd=ROOT)
     if result.returncode == 0:
         print(f"Reports: garmin_wrapped_{year}_report.html and garmin_wrapped_{year}_report.txt")
     return result.returncode

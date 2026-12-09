@@ -60,7 +60,7 @@ A data visualization tool that generates a "Spotify Wrapped" style report for yo
 
 2. Or run the Python script directly:
    ```bash
-   .venv\Scripts\python garmin_wrapped_2025_all.py [YEAR]
+   .venv\Scripts\python garmin_wrapped.py [YEAR]
    ```
    On macOS/Linux, use `.venv/bin/python` instead.
 
@@ -86,7 +86,7 @@ The script generates:
 ```
 
 Tests use synthetic activity/wellness responses and temporary output directories;
-they do not log in or call Garmin. Importing `garmin_wrapped_2025_all` does not
+they do not log in or call Garmin. Importing `garmin_wrapped` does not
 parse command-line arguments, install packages, prompt, or access an account.
 
 ## Security Note
