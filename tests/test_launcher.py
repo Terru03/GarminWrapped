@@ -49,7 +49,7 @@ class LauncherTests(unittest.TestCase):
             self.skipTest("Windows batch acceptance")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ["run_garmin_wrapped.bat", "launch_garmin_wrapped.py", "garmin_wrapped_2025_all.py"]:
+            for name in ["run_garmin_wrapped.bat", "launch_garmin_wrapped.py", "garmin_wrapped.py"]:
                 (root / name).write_bytes((ROOT / name).read_bytes())
             env = dict(os.environ, GARMIN_WRAPPED_PYTHON=sys.executable)
             result = subprocess.run(["cmd", "/d", "/c", str(root / "run_garmin_wrapped.bat"), "9999"],
@@ -86,7 +86,7 @@ class LauncherTests(unittest.TestCase):
             # Real venv and subprocess; child replaces account/report boundary only.
             subprocess.run([sys.executable, "-m", "venv", str(root / ".venv")], check=True,
                            capture_output=True)
-            (root / "garmin_wrapped_2025_all.py").write_text(
+            (root / "garmin_wrapped.py").write_text(
                 "import sys\nfrom pathlib import Path\n"
                 "Path('received-year').write_text(sys.argv[1])\nsys.exit(7)\n")
             with patch.object(self.launcher, "ROOT", root), \
