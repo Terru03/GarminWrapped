@@ -721,6 +721,19 @@ def generate_html_report(filename: str):
         .metric-row.low .value {{ color: #87ceeb; }}
         .goals {{ display: flex; gap: 15px; margin-top: 10px; flex-wrap: wrap; }}
         .goal {{ background: rgba(0,255,136,0.2); padding: 8px 15px; border-radius: 20px; font-size: 0.9em; }}
+        .note {{ color: #888; font-size: 0.85em; margin-top: 10px; }}
+        .month-row {{ display: flex; align-items: center; gap: 10px; padding: 3px 0; }}
+        .month-label {{ width: 40px; color: #aaa; }}
+        .month-track {{ flex: 1; background: rgba(255,255,255,0.06); border-radius: 6px; height: 16px; overflow: hidden; }}
+        .month-bar {{ height: 100%; background: linear-gradient(90deg, #00d4ff, #00ff88); border-radius: 6px; }}
+        .month-value {{ width: 70px; text-align: right; color: #ccc; font-size: 0.9em; }}
+        .compare-group {{ color: #aaa; font-weight: bold; margin: 15px 0 5px; }}
+        .compare-row {{ display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }}
+        .compare-row .label {{ color: #888; }}
+        .compare-row .before {{ color: #888; }}
+        .compare-row .change.better {{ color: #00ff88; }}
+        .compare-row .change.worse {{ color: #ff6b6b; }}
+        .compare-row .change.neutral {{ color: #ccc; }}
         .footer {{
             text-align: center;
             padding: 30px;
@@ -755,6 +768,30 @@ def generate_html_report(filename: str):
         html += '''            </div>
         </div>
 '''
+
+    # Months & Streaks Section
+    monthly = html_data.get("monthly", [])
+    days = html_data.get("active_days", {})
+    if monthly or days:
+        html += '''
+        <div class="section">
+            <div class="section-title">📆 Month by Month</div>
+'''
+        if days:
+            streak = days.get("streak", 0)
+            streak_range = days.get("streak_range", "")
+            html += f'''            <div class="stats-grid">
+                <div class="stat-card"><div class="value">{esc(days.get("days", 0))}</div><div class="label">Active Days (of {esc(days.get("of", 0))})</div></div>
+                <div class="stat-card"><div class="value">{esc(streak)} day{"" if streak == 1 else "s"}</div><div class="label">Longest Streak{"<br><small>" + esc(streak_range) + "</small>" if streak_range else ""}</div></div>
+            </div>
+'''
+        max_hours = max((m["hours"] for m in monthly), default=0)
+        for m in monthly:
+            width = (m["hours"] / max_hours * 100) if max_hours > 0 else 0
+            html += f'''            <div class="month-row"><span class="month-label">{esc(m["month"])}</span><div class="month-track"><div class="month-bar" style="width: {width:.1f}%"></div></div><span class="month-value">{m["hours"]:,.1f} hrs</span></div>
+'''
+        html += '''        </div>
+'''
     
     # Sports Section
     sports = html_data.get("sports", [])
@@ -787,8 +824,8 @@ def generate_html_report(filename: str):
         html += f'''            <div class="metric-card">
                 <div class="metric-name">🚶 Steps</div>
                 <div class="metric-row"><span class="label">Coverage</span><span>{esc(steps.get("coverage", "N/A"))}</span></div>
-                <div class="metric-row"><span class="label">Total</span><span class="value">{esc(steps.get("total", "N/A"))} steps (~{esc(steps.get("total_km", "0"))} km)</span></div>
-                <div class="metric-row"><span class="label">Daily Average</span><span>{esc(steps.get("avg", "N/A"))} (~{esc(steps.get("avg_km", "0"))} km)</span></div>
+                <div class="metric-row"><span class="label">Total</span><span class="value">{esc(steps.get("total", "N/A"))} steps (about {esc(steps.get("total_km", "0"))} km, estimated)</span></div>
+                <div class="metric-row"><span class="label">Daily Average</span><span>{esc(steps.get("avg", "N/A"))} (about {esc(steps.get("avg_km", "0"))} km, estimated)</span></div>
                 <div class="metric-row best"><span class="label">Best Day</span><span class="value">{esc(steps.get("best", "N/A"))}</span></div>
                 <div class="metric-row worst"><span class="label">Lowest Day</span><span class="value">{esc(steps.get("worst", "N/A"))}</span></div>
                 <div class="goals">
@@ -796,6 +833,7 @@ def generate_html_report(filename: str):
                     <div class="goal">10k: {esc(steps.get("days_10k", 0))} days</div>
                     <div class="goal">15k: {esc(steps.get("days_15k", 0))} days</div>
                 </div>
+                <div class="note">Step distances are estimates based on a fixed {STRIDE_LENGTH_M} m stride.</div>
             </div>
 '''
     
@@ -819,6 +857,28 @@ def generate_html_report(filename: str):
     
     html += '''        </div>
 '''
+
+    # Year-over-year Section
+    comparison = html_data.get("comparison", {})
+    if comparison:
+        html += f'''
+        <div class="section">
+            <div class="section-title">📅 Compared with {esc(comparison.get("previous_year", ""))}</div>
+            <div class="note">Same window last year: {esc(comparison.get("window", ""))}</div>
+'''
+        for group, key in (("Activities", "activities"), ("Wellness averages", "wellness")):
+            html += f'''            <div class="compare-group">{group}</div>
+'''
+            for row in comparison.get(key, []):
+                trend = row.get("trend")
+                if trend in ("up", "down") and row.get("higher_is_better"):
+                    tone = "better" if trend == "up" else "worse"
+                else:
+                    tone = "neutral"
+                html += f'''            <div class="compare-row"><span class="label">{esc(row["label"])}</span><span class="now">{esc(row["current"])}</span><span class="before">vs {esc(row["previous"])}</span><span class="change {tone}">{esc(row["change"])}</span></div>
+'''
+        html += '''        </div>
+'''
     
     # Yearly Totals Section
     totals = html_data.get("totals", {})
@@ -830,7 +890,7 @@ def generate_html_report(filename: str):
 '''
         html += f'''                <div class="stat-card"><div class="value">{esc(totals.get("calories", "0"))}</div><div class="label">Calories Burned</div></div>
                 <div class="stat-card"><div class="value">{esc(totals.get("active_calories", "0"))}</div><div class="label">Active Calories</div></div>
-                <div class="stat-card"><div class="value">{esc(totals.get("floors", "0"))}</div><div class="label">Floors Climbed</div></div>
+                <div class="stat-card"><div class="value">{esc(totals.get("floors", "0"))}</div><div class="label">Floors Climbed<br><small>about {esc(totals.get("floors_meters", "0"))} m (estimated at {FLOOR_HEIGHT_M} m/floor)</small></div></div>
                 <div class="stat-card"><div class="value">{esc(totals.get("intensity_minutes", "0"))}</div><div class="label">Intensity Minutes</div></div>
 '''
         html += '''            </div>
