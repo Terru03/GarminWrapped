@@ -5,10 +5,14 @@ A data visualization tool that generates a "Spotify Wrapped" style report for yo
 ## Features
 
 - **Activity Analysis**: Summarizes total distance, time, and elevation across all activities.
+- **Month by Month**: Hours per month as bars, active days, and your longest streak of consecutive active days.
+- **Compared with Last Year**: Activity totals and wellness averages against the same window of the previous
+  year (1 Jan to the same date when the year is still running). This fetches the previous year's wellness
+  data too, so a run takes roughly twice as long.
 - **Sport Breakdown**: Ranks your top sports by frequency.
 - **Wellness Metrics**: Visualizes steps, sleep, stress, body battery, and more.
 - **VO2 Max Trends**: Tracks your fitness progress over the year.
-- **Badges & PRs**: Highlights achievements and personal records.
+- **Badges & PRs**: Highlights achievements and personal records (times shown as m:ss or h:mm:ss).
 - **HTML Report**: Generates a beautiful, shareable HTML dashboard.
 
 ## Prerequisites
@@ -63,6 +67,7 @@ A data visualization tool that generates a "Spotify Wrapped" style report for yo
    .venv\Scripts\python garmin_wrapped.py [YEAR]
    ```
    On macOS/Linux, use `.venv/bin/python` instead.
+   The old name `garmin_wrapped_2025_all.py` still works; it just runs `garmin_wrapped.py`.
 
    Omit `YEAR` (or press Enter at the Windows prompt) for the **last completed
    calendar year**: 2025 during 2026, 2026 during 2027. Years from **1900 through
@@ -78,6 +83,9 @@ The script generates:
 - `garmin_wrapped_[YEAR]_report.html`: Interactive dashboard
 - `garmin_wrapped_[YEAR]_report.txt`: Text summary
 - Monthly, per-sport, activity, and parsed wellness CSVs, plus raw wellness JSON
+
+Step distances (fixed 0.81 m stride) and floor heights (3 m per floor) are estimates
+and are labelled as such in both reports.
 
 ## Offline tests
 
